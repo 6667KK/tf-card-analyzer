@@ -80,3 +80,49 @@ TBW=一生可写总量；小时=连续录制时长，两口径不可直接换算
 
 ## 来源
 SD Association bus speed、Micropolis/Samsung/SanDisk endurance资料、Rossmann monolithic recovery、CSDN量产修复、国内TF生产流程资料。P/E/TBW为典型区间，实际以型号datasheet为准。
+# TF/microSD 新技术（第三批）2026-12-30
+
+## 1. microSD Express 量产
+- 本质：15×11mm 卡内塞 PCIe+NVMe SSD，第二排触点走 PCIe，第一排保留 UHS-I 向下兼容。插普通槽/读卡器只跑 UHS-I ≤104MB/s；卡和槽都支持 Express 才跑满。
+- SD 7.1：PCIe Gen3 x1，理论 985MB/s，实测顺序读 800–900、写 500–750MB/s（创见 USD710S 宣称 900/750）；4K 随机 5万–12万+ IOPS，远超 A2 的 4000/2000。
+- SD 8.0：microSD 升 PCIe Gen4 x1=1970MB/s；大卡 SD Express Gen4 x2=3940MB/s。
+- 量产拉动：Nintendo Switch 2（2025）只认 microSD Express 存/跑游戏，旧 microSDXC 不能用；掌机 PC（Ayaneo/AYN/GPD 等）跟进。闪迪、雷克沙、三星、江波龙、创见、铠侠、ADATA、Team、Patriot、PNY、群联等均有产品/供货（SD协会2026名单）。
+- 在售以 128/256/512GB 为主，1TB 已宣布但稀缺；闪迪 Express 约 880读/460写。容量上限是小封装内 NAND die 数量，非主控限制，靠更高层数 3D NAND 提升。
+- 注意冲突信息：国内媒体称三星 P9 EX 2026-05 首款量产旗舰 800MB/s；另一英文源称三星仅原型未零售。购买前以官方渠道实物为准，勿信贴牌 listing。
+- 新速度等级 SD Express Speed Class（SD 9.1）：E150/E300/E450/E600 = 保底持续顺序性能 150/300/450/600MB/s（非峰值），可分给最多 8 路流合计不超等级。Switch 2 要求至少 E150。
+- 代价：功耗/发热高于 UHS-I，持续写易热降速；手机厂商基本不采用（成本/功耗/云存储策略）。
+
+## 2. 1TB / 2TB 卡
+- microSDXC 上限 2TB；在售最大 2TB（AGI 2024-01 首发 $229，闪迪 2025 跟进）。闪迪 Extreme microSD UHS-I 2TB：读 245/写 150MB/s（QuickFlow 私有加速，需兼容读卡器，标准 UHS-I 仍 104），A2，终身有限保修。
+- 4TB microSD 闪迪 2024-08 展示，至 2026-12 仍未上市；标准 SDUC 允许 2–128TB，瓶颈是封装/成本/良率。
+- 大卡对照：闪迪 2TB Extreme Pro UHS-II SD 2026-04 发布 $1999.99，读310/写305，IP68；同容量 UHS-I 大卡约 $440。UHS-II 每GB约$1，专业溢价极高。
+- 价格警示（2026-12 数据）：1TB microSD 最低约 $175（2024-01 曾 $55，NAND 涨价）；所谓 2TB 只要 $20 必为扩容假卡，用 F3/H2testw 全盘验。
+- 选购：1/2TB 多为 QLC/TLC，持续写掉速明显；看持续写而非峰值读，重要数据别只存一张大卡。
+
+## 3. 工业宽温卡
+- 规格分界：消费卡 0~70℃ 或 -25~85℃；工业级 -40~85℃ 工作、-40~100℃ 存储，抗震 1500G、宽压 2.7–3.6V。
+- 颗粒：MLC / pSLC（TLC 降bit）换寿命，3K–100K P/E；威腾/闪迪工业 microSD 最高 1920 TBW，8–256/512GB，UHS-I 80–100/50MB/s（速度让位于耐久）。
+- ADATA IDU3A：MLC、-40~85℃、8–64GB、读96/写67、BCH ECC、磨损均衡、S.M.A.R.T 健康监测。
+- 工业附加功能：健康状态监测（提前预警换卡）、自动/手动读刷新（防数据保持衰减）、掉电保护 Power Immunity（电压跌落检测停写）、可编程 ID/OTP 字符串（防伪/绑定）、安全固件升级 FFU、固定 BOM（同型号不偷换颗粒，量产一致性）。
+- 用途：监控、行车、网关、医疗、车载、树莓派工业部署。价格数倍于消费卡，容量小；无 TBW/宽温标注默认普通卡。
+
+## 4. 加密卡
+- 硬件自加密 SED：Swissbit PS-66u Security Level 2，AES-256 实时加密，pSLC 16–64GB，-40~85℃，给 Linux 嵌入式做防盗/防拷贝/许可证保护，可固定 BOM。
+- ATP SecurStor：AES-256 XTS 硬件加密（无性能损失宣称），MLC 4/8/16GB，最多4分区，SecurBoot 校验 BIOS/系统完整性，支持 x86/ARM Linux；面向 IoT/车载/国防/教育。
+- 闪迪工业 Host Lock：在旧 CMD42 卡锁之上加 Card Ownership Password，把卡绑定特定主机，拔卡到别处读不了。
+- 区分：普通卡的 CPRM/密码锁只是访问控制非全盘加密；真加密看 AES-256/XTS、密钥管理、分区策略。加密卡丢密码=数据全丢，无后门恢复；量产/格式化会清密钥。
+
+## 5. SD Association 2026 新标准/趋势
+- SD协会 2026 六大趋势：①SD Express 成小卡性能标准（Gen3 x1 ~1GB/s，Gen4 x2 ~4GB/s）；②游戏（Switch 2）；③SDUC 容量 2–128TB 多TB负载；④AI 边缘（Jetson Orin Nano + M.2转microSD Express 适配器做 AI 存储）；⑤可持续/互操作；⑥耐久与性能测量新质量标准开发中（endurance/performance 标准，应对监控/工业需求）。
+- 容量层级：SD ≤2GB / SDHC ≤32GB / SDXC ≤2TB / SDUC ≤128TB；SDUC 保持 exFAT 并走向 PCIe 总线。>2TB 需主机支持 SDUC，老设备不认。
+- 总线：Default 12.5 / High Speed 25 / UHS-I 104 / UHS-II 312 / UHS-III 624 / SD Express 985–3940MB/s。UHS-III 几乎无量产产品，市场直接跳 Express。
+- 读卡器市场：SD Express 读卡器 2025–2033 预计 CAGR 7.8% 至 $3.07B（协会引用预测）。
+- 实操结论：2026 买卡先看主机——Switch2/掌机选 Express E150+；相机/无人机选 V30/V60 UHS-I/II；监控/工业选宽温高 TBW；大容量归档选 1/2TB 但验真+备份。Express 卡插旧设备能用但只有 UHS-I 速度。
+
+## 来源
+- SD Association 2026 趋势 https://www.sdcard.org/press/thoughtleadership/state-of-memory-technology-and-trends-to-watch-in-2026/
+- microSD Express 解析 https://trendswheel.com/tech/microsd-express-pcie-nvme-protocol-speeds-vs-uhs-ii-sd-cards ；https://thebotan.ru/en/blog/microsd-express/
+- 闪迪 2TB microSD https://www.sandisk.com/products/memory-cards/microsd-cards/sandisk-extreme-uhs-i-microsd-a2?sku=SDSQXH9-2T00-GN6MA
+- 2TB UHS-II 价格 https://www.ithome.com/0/936/852.htm
+- Swissbit 加密 https://www.swissbit.com/en/products/cybersecurity/security-upgrade-kit
+- 闪迪工业 https://www.sandisk.com/zh-cn/products/memory-cards/microsd-cards/industrial-microsd?sku=SDSDQAF3-032G-I
